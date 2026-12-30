@@ -13,7 +13,7 @@
 using namespace godot;
 
 // One actor owns the child canvas items. Actors of the same immutable
-// source share a frame bank, never their parent, visibility or material.
+// source share a frame bank, never their parent or visibility.
 class FastKitCanvas : public RefCounted {
     GDCLASS(FastKitCanvas, RefCounted)
     struct Part {
@@ -87,6 +87,7 @@ protected:
 public:
     FastKitCanvas();
     ~FastKitCanvas();
+    Dictionary describe(int frame, int next);
     void clear();
     int order(Node2D *root, const Array &actors);
     void enable_gpu(RID id) { shader = id; }

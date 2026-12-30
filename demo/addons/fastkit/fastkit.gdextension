@@ -5,4 +5,6 @@ reloadable = false
 
 [libraries]
 windows.x86_64 = "res://addons/fastkit/bin/fastkit.windows.x86_64.dll"
+android.arm64 = "res://addons/fastkit/bin/libfastkit.android.arm64.so"
+android.arm32 = "res://addons/fastkit/bin/libfastkit.android.arm32.so"
 linux.x86_64 = "res://addons/fastkit/bin/fastkit.linux.x86_64.so"

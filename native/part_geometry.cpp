@@ -4,6 +4,29 @@
 #include <cstring>
 #include <algorithm>
 
+// Expose a prepared page without allocating a CanvasItem per actor.
+// Only one texture and one immutable transition per descriptor.
+Dictionary FastKitCanvas::describe(int frame, int next) {
+    Dictionary result;
+    if (frame<0 || frame>65535 || next<0 || next>65535 || !shader.is_valid()) return result;
+    auto it=frames.find(key(frame,next));
+    if (it==frames.end()) return result;
+    auto &f=it->second;
+    if (f.parts.empty()) return result;
+    auto tex=f.parts.front().texture;
+    for (auto &p : f.parts) if (p.texture!=tex) return result;
+    if (!f.checked_gpu) {
+        f.checked_gpu=true;
+        build_geometry(f);
+    }
+    if (!f.geometry) return result;
+    result["material"]=f.geometry->page->material;
+    result["layer"]=f.geometry->layer;
+    result["slots"]=int(f.parts.size());
+    result["texture"]=tex;
+    return result;
+}
+
 FastKitCanvas::Page::~Page() {
     auto *rs=RenderingServer::get_singleton();
     if (!rs) return;

@@ -9,3 +9,4 @@ demo/addons/fastkit/bin/
 __pycache__/
 *.pyc
 /dist/
+/fastkit-report.json

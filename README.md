@@ -1,15 +1,15 @@
 # Godot FastKit
 
-[中文](README.zh-CN.md) · [Windows x64 starter](https://github.com/Fuyu-791123/Godot-FastKit/releases/tag/v0.1.0) · [FastLoad](fastload/README.md)
+[中文](README.zh-CN.md) · [Prebuilt kit](https://github.com/Fuyu-791123/Godot-FastKit/releases/tag/v0.2.0) · [FastLoad](fastload/README.md)
 
-An experimental two-part toolkit for Godot 4.7.2. Use either module independently.
+An experimental Godot 4.7.2 performance toolkit. [Six modules, API contracts and measurements](MODULES.md). The data layout, native SIMD kernels and worker barriers draw on data-oriented design. No Unity installation or modified engine is required.
 
-* **Paper Wings** demonstrates a layered 2D animation runtime in C++ and Godot shaders. 192 paper insects flap at independent rates. Press **Space** to cycle through CPU interpolation, GPU interpolation, and ordered GPU batches. The atlas is generated at startup.
+* **Paper Wings** demonstrates a layered 2D animation runtime in C++ and Godot shaders. Press **Space** to cycle through 192 independently timed actors on CPU, GPU, ordered batches or a dense table, then 2048 instances in one table. Press **E** in the last mode to toggle accessories. The atlas is generated at startup.
 * **FastLoad** maps script dependencies with Python. It also includes benchmarks and optional engine patches. The animation demo runs on the stock engine.
 
 ## Try it on Windows
 
-Download the Windows x64 ZIP from [v0.1.0](https://github.com/Fuyu-791123/Godot-FastKit/releases/tag/v0.1.0), extract it, import **demo/project.godot** in Godot 4.7.2 and press F5. The GitHub source archives require a native build. To use the runtime in another project copy the entire compiled **demo/addons/fastkit** directory to **res://addons/fastkit**. Keep the shader include paths intact.
+Download the FastKit-v0.2.0-prebuilt.zip from [v0.2.0](https://github.com/Fuyu-791123/Godot-FastKit/releases/tag/v0.2.0), extract it, import **demo/project.godot** in Godot 4.7.2 and press F5. The GitHub source archives require a native build. To use the runtime in another project copy the entire compiled **demo/addons/fastkit** directory to **res://addons/fastkit**. Keep the shader include paths intact.
 
 ## Inspect the demo with FastLoad
 
@@ -63,9 +63,13 @@ func prepare(texture: Texture2D, layer: Node2D):
 * Prepare each frame pair once. Parts are ordered [texture, pixel region, local transform]. Each tween is [slot, exact start transform, end transform]. Unlisted slots hold their pose. Keep regions inside a plain texture or atlas sheet. Use a new bank for another skin or visibility layout. Each bank accepts 128 unique pairs, up to 256 parts per frame and frame indices 0–65535.
 * Sample all instances with weights in [0, 1] before submitting once per layer per frame on the main thread. Use one manager per layer. Pass false to sample for CPU transforms, or false to submit to restore individual draws. Call renderer.clear() on shutdown. The caller owns playback and events.
 * Use plain leaf actors with default materials, filtering, visibility layers and no custom clipping. Adjacent compatible runs of three or more share a MultiMesh by depth, pose page and texture. Other siblings break runs. Avoid Y sorting and changing the hierarchy between submit and draw.
-* The GPU path uses RGBA32F texture arrays and instance uniforms, even for actors later grouped. On our Windows Compatibility setup, 512 GPU actors exceeded the default instance uniform budget. Start with 192 or fewer and check the other shaders in your scene. Use CPU sampling if necessary. The demo's simple single-atlas CPU draws can already batch into one draw. Group membership alone does not imply fewer calls or faster frames.
-* Tested on Windows x64 with Godot 4.7.2 Compatibility. Linux is unverified. No Android binary is included. Experimental APIs may change.
+* The per-node GPU path uses RGBA32F texture arrays and instance uniforms, even for actors later grouped. On our Windows Compatibility setup, 512 GPU actors exceeded the default instance uniform budget. Start with 192 or fewer and check the other shaders in your scene. Use the dense table to avoid allocating per-actor uniforms, or CPU sampling if necessary. The demo's simple single-atlas CPU draws can already batch into one draw. Group membership alone does not imply fewer calls or faster frames.
+* Tested on Windows x64 with Godot 4.7.2 Compatibility. Linux is unverified. Android ARM64 and ARM32 libraries are cross-compiled only. Android runtime behavior is unverified. Experimental APIs may change.
+
+## Run all checks
+
+After building, run `python verify.py --godot /path/to/godot` from the repository root with a graphical display. This imports the demo, runs FastLoad tests, exercises the job graph, checks SIMD parity and captures a paired benchmark in fastkit-report.json. To just print the benchmark use `godot --path demo --disable-vsync -- --bench`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE), [godot-cpp notice](GODOT-CPP-LICENSE.md) and [FastLoad's Godot notice](fastload/GODOT-LICENSE.txt). The Windows package includes the native extension, not the Godot editor.
+MIT. See [LICENSE](LICENSE), [godot-cpp notice](GODOT-CPP-LICENSE.md) and [FastLoad's Godot notice](fastload/GODOT-LICENSE.txt). The prebuilt package includes the native extension, not the Godot editor.

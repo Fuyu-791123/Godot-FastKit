@@ -1,7 +1,8 @@
 #include "sprite_pose.hpp"
+#include "fast_data.hpp"
 using namespace godot;
 static void initialize(ModuleInitializationLevel level) {
-    if (level == MODULE_INITIALIZATION_LEVEL_SCENE) { GDREGISTER_CLASS(FastKitCanvas); }
+    if (level == MODULE_INITIALIZATION_LEVEL_SCENE) { GDREGISTER_CLASS(FastKitCanvas); GDREGISTER_CLASS(FastData); }
 }
 static void terminate(ModuleInitializationLevel) {}
 extern "C" GDExtensionBool GDE_EXPORT fastkit_init(GDExtensionInterfaceGetProcAddress get_proc, GDExtensionClassLibraryPtr library, GDExtensionInitialization *initialization) {

@@ -2,6 +2,7 @@
 #include <godot_cpp/classes/rendering_server.hpp>
 
 void FastKitCanvas::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("describe","frame","next"), &FastKitCanvas::describe);
     ClassDB::bind_method(D_METHOD("prepare", "frame", "next", "parts", "pairs"), &FastKitCanvas::prepare);
     ClassDB::bind_method(D_METHOD("display", "bank", "parent", "frame", "next", "weight", "alpha_weight"), &FastKitCanvas::display, DEFVAL(0.0));
     ClassDB::bind_method(D_METHOD("rendered_parts"), &FastKitCanvas::rendered_parts);
