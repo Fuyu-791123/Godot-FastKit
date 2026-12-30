@@ -1,0 +1,9 @@
+import os
+from pathlib import Path
+cpp = Path(os.getenv("GODOT_CPP_DIR", "../../godot-cpp")).resolve()
+env = SConscript(str(cpp / "SConstruct"), {"api_version": "4.7"})
+if env["platform"] == "android" or env.get("use_mingw"):
+    env.Append(CXXFLAGS=["-ffp-contract=off", "-fno-fast-math"])
+env["SHLIBPREFIX"] = "lib" if env["platform"] == "android" else ""
+lib = env.SharedLibrary("../demo/addons/fastkit/bin/fastkit.{}.{}".format(env["platform"], env["arch"]) + env["SHLIBSUFFIX"], source=Glob("*.cpp"))
+Default(lib)

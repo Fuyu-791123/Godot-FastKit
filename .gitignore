@@ -1,0 +1,11 @@
+.godot/
+*.uid
+*.log
+*.o
+*.obj
+*.os
+.sconsign*
+demo/addons/fastkit/bin/
+__pycache__/
+*.pyc
+/dist/
